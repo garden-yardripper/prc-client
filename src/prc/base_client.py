@@ -35,11 +35,16 @@ class _Endpoint(StrEnum):
     
     v2_server = "/v2/server"
     v2_command = "/v2/server/command"
-    
-    fall_blank_map = "/maps/fall_blank.png"
-    fall_postals_map = "/maps/fall_postals.png"
-    snow_blank_map = "/maps/snow_blank.png"
-    snow_postals_map = "/maps/snow_postals.png"
+
+class MapType(StrEnum):
+    fall_blank = "/maps/fall_blank.png"
+    fall_postals = "/maps/fall_postals.png"
+    snow_blank = "/maps/snow_blank.png"
+    snow_postals = "/maps/snow_postals.png"
+    spring_blank = "/maps/spring_blank.png"
+    spring_postals = "/maps/spring_postals.png"
+    summer_blank = "/maps/summer_blank.png"
+    summer_postals = "/maps/summer_postals.png"
 
 def create_async_client(server_key: str | None, global_key: str | None, **kwargs) -> httpx.AsyncClient:
     logger.debug("Creating new async HTTPX client.")
@@ -234,13 +239,16 @@ class _BaseApiClient(_SyncContext, _AsyncContext):
             "post_expiration": self._post_expiration
         })
             
-    def _get_method(self, endpoint: _Endpoint) -> Literal["GET", "POST"]:
+    def _get_method(self, endpoint: _Endpoint | MapType) -> Literal["GET", "POST"]:
+        if endpoint is MapType:
+            return "GET"
+        
         if endpoint == _Endpoint.v2_command or endpoint == _Endpoint.v1_command:
             return "POST"
         else:
             return "GET"
         
-    async def _send_async_request(self, endpoint: _Endpoint, **kwargs) -> httpx.Response:
+    async def _send_async_request(self, endpoint: _Endpoint | MapType, **kwargs) -> httpx.Response:
         if self.connection is None and self.closed:
             logger.error("Attempted to send async request with closed connection.")
             raise RuntimeError("Unable to make request as this connection is closed.")
@@ -278,7 +286,7 @@ class _BaseApiClient(_SyncContext, _AsyncContext):
             
         return resp
     
-    def _send_sync_request(self, endpoint: _Endpoint, **kwargs) -> httpx.Response:
+    def _send_sync_request(self, endpoint: _Endpoint | MapType, **kwargs) -> httpx.Response:
         if self.connection is None and self.closed:
             logger.error("Attempted to send sync request with closed connection.")
             raise RuntimeError("Unable to make request as this connection is closed.")

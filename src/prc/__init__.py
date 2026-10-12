@@ -5,12 +5,13 @@ from .users import FullUser, UsernameUser, IdUser
 from .command import cmd, Command
 from .policy import CommandPolicy
 from .logs import JoinLog, KillLog, CommandLog, ModCall
+from .base_client import MapType
 
 __all__ = [
     "v1", "v2", "utils", "exceptions",
     "FullUser", "UsernameUser", "IdUser",
     "JoinLog", "KillLog", "CommandLog", "ModCall",
-    "cmd", "Command", "CommandPolicy"
+    "cmd", "Command", "CommandPolicy", "MapType"
 ]
 
 import logging

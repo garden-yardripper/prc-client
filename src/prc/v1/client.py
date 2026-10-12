@@ -1,10 +1,19 @@
+from typing import TYPE_CHECKING
 from httpx import Response
+
 from ..utils import _read_env_var
 from ..command import CommandLike
 from .fetch import _GetDataAsync, _GetDataSync
 from .send_command import _SendCommand
 
+if TYPE_CHECKING:
+    from ..base_client import MapType
+
 class AsyncClient(_GetDataAsync, _SendCommand):
+    async def get_map(self, map_type: "MapType"):
+        response = await self._send_async_request(map_type)
+        return response.content
+    
     async def send_command(self, command: CommandLike) -> Response:
         return await self._send_command_async(command)
     
@@ -35,6 +44,10 @@ class AsyncClient(_GetDataAsync, _SendCommand):
 class Client(_GetDataSync, _SendCommand):
     def send_command(self, command: CommandLike) -> Response:
         return self._send_command_sync(command)
+    
+    def get_map(self, map_type: "MapType"):
+        response = self._send_sync_request(map_type)
+        return response.content
     
     @classmethod
     def from_env(cls, env_key: str | None = None, **kwargs) -> "Client":

@@ -8,6 +8,7 @@ from .server import _GetServer
 from .send_command import _SendCommand
 
 if TYPE_CHECKING:
+    from ..base_client import MapType
     from ..command import AnyUserType, CommandLike
 
 def _get_player_in_server_from_user(
@@ -80,6 +81,10 @@ class AsyncClient(_GetServer, _SendCommand):
     async def get_bundled_server(self, *, server_key: str | None = None) -> BundledServer:
         """Get a `BundledServer` object with all server data available."""
         return await self._get_bundled_server_async(server_key=server_key)
+    
+    async def get_map(self, map_type: "MapType"):
+        response = await self._send_async_request(map_type)
+        return response.content
     
     async def send_command(self, command: "CommandLike", *, server_key: str | None = None) -> Response:
         """Send a command to the server.
@@ -195,6 +200,10 @@ class Client(_GetServer, _SendCommand):
     def get_bundled_server(self, *, server_key: str | None = None) -> BundledServer:
         """Get a `BundledServer` object with all server data available."""
         return self._get_bundled_server_sync(server_key=server_key)
+    
+    def get_map(self, map_type: "MapType"):
+        response = self._send_sync_request(map_type)
+        return response.content
     
     def send_command(self, command: "CommandLike", *, server_key: str | None = None) -> Response:
         """Send a command to the server.
