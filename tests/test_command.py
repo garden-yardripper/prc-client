@@ -22,3 +22,22 @@ def test_cmd_factory():
     c = cmd.something("Hello", IdUser(456))
     assert isinstance(c, Command)
     assert c.text == ":something Hello 456"
+
+def test_cmd_factory_with_multiple_users():
+    users = [
+        FullUser("Alice", 123),
+        FullUser("Bob", 456),
+        FullUser("Charlie", 789)
+    ]
+    
+    c = cmd.pm(users, "Hello")
+    assert isinstance(c, Command)
+    assert c.text == ":pm Alice,Bob,Charlie Hello"
+
+def test_cmd_factory_with_location():
+    x, y, z = 100, 200, 300
+    c = cmd.tpc("Bob", (x, y, z))
+    
+    assert isinstance(c, Command)
+    assert c.dangerous is False
+    assert c.text == ":tpc Bob 100,200,300"
