@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, ClassVar
 from httpx import Response
 
 from .users import FullUser, AnyUserType, UsernameUser, UsernameUserType, IdUser
-from .utils import PositionLike
 from .v2.models import Player as V2Player
 from .v1.models import Player as V1Player
 
